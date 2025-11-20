@@ -1,0 +1,31 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = env("DATABASE_PROVIDER") != "postgres" ? "sqlite" : "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+model Question {
+  id             String     @id @default(cuid())
+  prompt         String
+  answer         String
+  category       String
+  tags           String[]   @db.Text
+  difficulty     Difficulty @default(MEDIUM)
+  score          Int        @default(0)
+  known          Boolean    @default(false)
+  reviewLater    Boolean    @default(false)
+  lastReviewedAt DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@unique([prompt])
+}
